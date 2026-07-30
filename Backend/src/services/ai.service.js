@@ -318,7 +318,8 @@ async function generateAtsResume({
     2. **X-Y-Z Formula**: Write experience and project highlights using strong action verbs (e.g., Developed, Spearheaded, Optimized, Engineered) and metrics where possible, explaining "Accomplished [X] as measured by [Y], by doing [Z]".
     3. **Professional Summary**: Keep it short, powerful, and keyword-rich.
     4. **LaTeX Structure**: Build a standard, single-column resume using clean LaTeX commands. Do not use fancy colors, double columns, or custom fonts that fail ATS parsers. Keep sections in this order: Header, Professional Summary, Skills, Work Experience, Projects, Education, Certifications.
-    5. **LaTeX Escapes vs. Plain JSON Fields**:
+    5. **Optimization & Layout**: Optimize the LaTeX layout by managing spacing carefully with \vspace, avoiding deep nesting, and ensuring maximum information density without looking cluttered. Ensure that the entire resume fits perfectly on a single page without spilling over.
+    6. **LaTeX Escapes vs. Plain JSON Fields**:
        - In the standard JSON text fields (like 'summary', 'highlights', 'skills', 'experience', 'projects'), use clean, standard plain text (e.g. use '30%' and 'React & Node.js' directly without any backslash escapes).
        - ONLY inside the final 'latexCode' field, make sure to escape LaTeX special characters (% -> \\%, & -> \\&, $ -> \\$, # -> \\#, _ -> \\_, { -> \\{, } -> \\}, ~ -> \\textasciitilde{}, ^ -> \\textasciicircum{}, \\ -> \\textbackslash{}) so that it compiles perfectly in Overleaf and LaTeX compilers.
        Make sure links/emails use correct syntax.
