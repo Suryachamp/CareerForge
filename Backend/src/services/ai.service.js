@@ -393,5 +393,95 @@ async function generateAtsResume({
   }
 }
 
+// Add this right above module.exports in Backend/src/services/ai.service.js
+
+async function optimizeUploadedResume(resumeContent, jobDescription) {
+  const prompt = `
+    You are an expert resume writer and ATS optimization specialist.
+    Your task is to take the raw, unstructured text extracted from a user's uploaded PDF resume, and a target job description.
+    You must extract all of their work history, skills, education, etc., restructure it perfectly, and aggressively optimize it for the ATS based on the provided job description.
+    
+    Here are the core optimization guidelines:
+    1. **Extract and Map**: Accurately extract their Name, Email, Phone, Location, and Links. Map their unstructured text into discrete Jobs, Projects, and Education.
+    2. **Tailor for ATS**: Identify critical keywords in the job description. Rewrite their professional summary and experience bullet points to naturally incorporate these keywords and match the tone of the job.
+    3. **X-Y-Z Formula**: Rewrite their experience and project highlights using strong action verbs and metrics where possible ("Accomplished [X] as measured by [Y], by doing [Z]").
+    4. **CRITICAL: LaTeX Formatting**: You MUST use the custom commands defined in the template for the 'latexCode' field. DO NOT just output raw text or loose curly braces!
+       - For sections, use: \\section{Experience}
+       - For jobs, wrap the entire list in: \\resumeSubHeadingListStart and \\resumeSubHeadingListEnd
+       - For each job header, use exactly: \\resumeSubheading{Company Name}{Date}{Job Title}{Location}
+       - For bullet points under a job or project, wrap them in: \\resumeItemListStart and \\resumeItemListEnd
+       - For each individual bullet point, use exactly: \\resumeItem{Your highlighted achievement here}
+       - For projects, use exactly: \\resumeProjectHeading{\\textbf{Project Name} $|$ \\emph{Technologies}}{Date}
+       - For education, use exactly: \\resumeSubheading{University Name}{Date}{Degree}{Location}
+    5. **LaTeX Escapes vs. Plain JSON Fields**:
+       - In the standard JSON text fields (like 'summary', 'highlights', 'skills', etc.), use clean plain text (e.g. use '30%' and 'React & Node.js' directly).
+       - ONLY inside the final 'latexCode' field, make sure to escape LaTeX special characters (% -> \\%, & -> \\&, $ -> \\$, # -> \\#, _ -> \\_, { -> \\{, } -> \\}, ~ -> \\textasciitilde{}, ^ -> \\textasciicircum{}, \\ -> \\textbackslash{}) so that it compiles perfectly. Make sure links/emails use correct syntax.
+
+    Target Job Description:
+    ${jobDescription}
+
+    Raw Uploaded Resume Text:
+    ${resumeContent}
+
+    Standard LaTeX Template to fill:
+    \\documentclass[letterpaper,11pt]{article}
+    \\usepackage{latexsym}
+    \\usepackage[empty]{fullpage}
+    \\usepackage{titlesec}
+    \\usepackage{marvosym}
+    \\usepackage[usenames,dvipsnames]{color}
+    \\usepackage{verbatim}
+    \\usepackage{enumitem}
+    \\usepackage[hidelinks]{hyperref}
+    \\usepackage{fancyhdr}
+    \\usepackage[english]{babel}
+    \\usepackage{tabularx}
+    \\input{glyphtounicode}
+    \\pagestyle{fancy}
+    \\fancyhf{}
+    \\fancyfoot{}
+    \\renewcommand{\\headrulewidth}{0pt}
+    \\renewcommand{\\footrulewidth}{0pt}
+    \\addtolength{\\oddsidemargin}{-0.5in}
+    \\addtolength{\\evensidemargin}{-0.5in}
+    \\addtolength{\\textwidth}{1.0in}
+    \\addtolength{\\topmargin}{-.5in}
+    \\addtolength{\\textheight}{1.0in}
+    \\urlstyle{same}
+    \\raggedbottom
+    \\raggedright
+    \\titleformat{\\section}{\\vspace{-4pt}\\scshape\\raggedright\\large}{}{0em}{}[\\color{black}\\titlerule \\vspace{-5pt}]
+    \\pdfgentounicode=1
+    \\newcommand{\\resumeItem}[1]{\\item\\small{{#1 \\vspace{-2pt}}}}
+    \\newcommand{\\resumeSubheading}[4]{\\vspace{-2pt}\\item\\begin{tabular*}{0.97\\textwidth}[t]{l@{\\extracolsep{\\fill}}r}\\textbf{#1} & #2 \\\\\\textit{\\small#3} & \\textit{\\small #4} \\\\\\end{tabular*}\\vspace{-7pt}}
+    \\newcommand{\\resumeProjectHeading}[2]{\\item\\begin{tabular*}{0.97\\textwidth}{l@{\\extracolsep{\\fill}}r}\\small#1 & #2 \\\\\\end{tabular*}\\vspace{-7pt}}
+    \\newcommand{\\resumeSubHeadingListStart}{\\begin{itemize}[leftmargin=0.15in, label={}]}
+    \\newcommand{\\resumeSubHeadingListEnd}{\\end{itemize}}
+    \\newcommand{\\resumeItemListStart}{\\begin{itemize}}
+    \\newcommand{\\resumeItemListEnd}{\\end{itemize}\\vspace{-5pt}}
+    \\begin{document}
+    % Insert content here
+    \\end{document}
+  `;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: resumeSchema, // We reuse your exact same schema!
+      },
+    });
+
+    return JSON.parse(response.text);
+  } catch (error) {
+    console.error("Gemini Optimize Resume API Error:", error.message);
+    return null;
+  }
+}
+
+
 generateInterviewReport.generateAtsResume = generateAtsResume;
+generateInterviewReport.optimizeUploadedResume = optimizeUploadedResume;
 module.exports = generateInterviewReport;
