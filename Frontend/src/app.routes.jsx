@@ -8,6 +8,8 @@ import ReportsHistory from "./features/Interview/Pages/ReportsHistory"
 import Dashboard from "./features/Interview/Pages/Dashboard"
 import ResumeBuilder from "./features/Resume/Pages/ResumeBuilder"
 import ResumeView from "./features/Resume/Pages/ResumeView"
+import Portal from "./components/Portal"
+import ResumeOptimizer from "./features/Resume/Pages/Resumeoptimizer"
 
 export const router = createBrowserRouter([
     {
@@ -20,7 +22,15 @@ export const router = createBrowserRouter([
     },
     {
         path:"/",
+        element:<Protected><Portal/></Protected>
+    },
+    {
+        path:"/interview/new",
         element:<Protected><Home/></Protected>
+    },
+    {
+        path:"/resume/optimize",
+        element:<Protected><ResumeOptimizer/></Protected>
     },
     {
         path:"/dashboard",

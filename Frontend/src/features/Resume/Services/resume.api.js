@@ -43,3 +43,17 @@ export async function getAllResumes() {
     throw err;
   }
 }
+
+export async function optimizeExistingResume(formData) {
+  try {
+    const response = await api.post("/api/resume/optimize-uploaded", formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
+  } catch (err) {
+    console.error(err);
+    throw err;
+  }
+}
